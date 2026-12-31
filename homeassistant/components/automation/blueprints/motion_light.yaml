@@ -14,6 +14,11 @@ blueprint:
               domain: binary_sensor
             - device_class: motion
               domain: binary_sensor
+    motion_from_off:
+      name: Only trigger when motion changes from off to on
+      default: true
+      selector:
+        boolean:
     light_target:
       name: Light
       selector:
@@ -35,11 +40,20 @@ blueprint:
 mode: restart
 max_exceeded: silent
 
+variables:
+  motion_from_off: !input motion_from_off
+
 triggers:
   trigger: state
   entity_id: !input motion_entity
-  from: "off"
   to: "on"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ not motion_from_off or (
+        trigger.from_state is not none and trigger.from_state.state == "off"
+      ) }}
 
 actions:
   - alias: "Turn on the light"
